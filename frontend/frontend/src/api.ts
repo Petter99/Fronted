@@ -32,6 +32,21 @@ export async function health(): Promise<boolean> {
 }
 
 /** URL del archivo original proxyeado por el backend (PDF u otros) */
-export function resourceFileUrl(resourceId: string) {
-  return `${API_BASE}/resources/${resourceId}/file`;
+export function resourceFileUrl(resourceId: string): string {
+  // Pasar resourceId dos veces: como resource_id y como file_id
+  const url = `${API_BASE}/download/${resourceId}/${resourceId}`;
+  
+  // 🐛 Debug completo
+  console.group('%c📥 resourceFileUrl()', 'color: #10b981; font-weight: bold');
+  console.log('📄 Resource ID:', resourceId);
+  console.log('🌐 API Base:', API_BASE);
+  console.log('🔗 URL generada:', url);
+  console.table({
+    'Resource ID': resourceId,
+    'API Base': API_BASE,
+    'Full URL': url
+  });
+  console.groupEnd();
+  
+  return url;
 }

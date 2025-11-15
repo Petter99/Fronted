@@ -75,15 +75,33 @@ export default function App() {
         id: crypto.randomUUID(),
         role: "assistant",
         text: res?.answer ?? res?.reply ?? res?.content ?? "",
-        sources: (res?.sources ?? []).map((s: any, i: number) => ({
-          id: String(s.id ?? i),
-          title: String(s.title ?? "Fuente"),
-          url: s.url ?? undefined,
-          type: String(s.url || "").toLowerCase().endsWith(".pdf")
-            ? "pdf"
-            : "link",
-          snippet: s.text ?? s.snippet ?? undefined,
-        })),
+        sources: (res?.sources ?? []).map((s: any, i: number) => {
+          // 🔍 Extraer el resource_id correcto del objeto fuente
+          const resourceId = s.resource_id || s.id || `unknown-${i}`;
+          
+          // 🔍 Detectar si es PDF por el icon o content_type
+          const isPdf = 
+            s.icon === "application/pdf" || 
+            s.resource_type === "application/pdf" ||
+            s.file?.is_pdf === true ||
+            String(s.url || "").toLowerCase().endsWith(".pdf");
+          
+          console.log('🎴 Mapeando fuente:', {
+            resourceId,
+            title: s.title,
+            isPdf,
+            icon: s.icon,
+            hasFile: !!s.file
+          });
+          
+          return {
+            id: resourceId, // ✅ Usar el resource_id real
+            title: String(s.title ?? "Fuente"),
+            url: s.url ?? undefined,
+            type: isPdf ? "pdf" : "link",
+            snippet: s.text ?? s.snippet ?? undefined,
+          };
+        }),
       };
 
       setMessages((p) => [...p, assistant]);

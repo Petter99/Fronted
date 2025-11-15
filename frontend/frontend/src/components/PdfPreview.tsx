@@ -15,11 +15,13 @@ export default function PdfPreview({ resourceId, height = "70vh" }: { resourceId
 
     (async () => {
       try {
+        console.log('📄 Resource ID:', resourceId);
         const res = await fetch(resourceFileUrl(resourceId));
         if (!res.ok) throw new Error(`No se pudo descargar el PDF (${res.status})`);
         const buf = await res.arrayBuffer();
         const blob = new Blob([buf], { type: "application/pdf" });
         objectUrl = URL.createObjectURL(blob);
+        console.log('🎯 Blob URL creada:', objectUrl);
         setUrl(objectUrl);
       } catch (e: any) {
         setError(e?.message || "Error cargando PDF");

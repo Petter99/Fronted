@@ -1,5 +1,5 @@
 // src/components/SourceCard.tsx
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import PdfPreview from "./PdfPreview";
 import { resourceFileUrl } from "../api";
@@ -17,6 +17,18 @@ export type SourceDoc = {
 export default function SourceCard({ s }: { s: SourceDoc }) {
   const isPdf = s.type === "pdf";
   const pdfUrl = isPdf ? resourceFileUrl(s.id) : undefined;
+  
+  // Estado para controlar si se muestra el preview
+  const [showPreview, setShowPreview] = useState(false);
+
+  // 🐛 Debug: Log cuando se renderiza la tarjeta
+  console.log('🎴 SourceCard renderizada:', {
+    id: s.id,
+    title: s.title,
+    type: s.type,
+    isPdf,
+    pdfUrl
+  });
 
   const Icon = (
     <svg className="h-5 w-5 text-emerald-400" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -28,7 +40,7 @@ export default function SourceCard({ s }: { s: SourceDoc }) {
     </svg>
   );
 
-  // Tarjeta para PDFs con preview embebido
+  // Tarjeta para PDFs con preview embebido al hacer clic
   if (isPdf) {
     return (
       <motion.div
@@ -37,35 +49,49 @@ export default function SourceCard({ s }: { s: SourceDoc }) {
         transition={{ duration: 0.25 }}
         className="rounded-2xl border border-white/10 bg-white/5 p-4"
       >
+        {/* Información de la tarjeta */}
         <div className="mb-3 flex items-center gap-2">
           {Icon}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="truncate font-medium text-white">{s.title}</div>
-            {s.snippet && <div className="mt-1 text-sm text-white/70">{s.snippet}</div>}
+            {s.snippet && <div className="mt-1 text-sm text-white/70 line-clamp-2">{s.snippet}</div>}
           </div>
         </div>
 
-        <PdfPreview resourceId={s.id} />
+        {/* Preview del PDF (solo si showPreview es true) */}
+        {showPreview && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mb-3"
+          >
+            <PdfPreview resourceId={s.id} height="400px" />
+          </motion.div>
+        )}
 
-        <div className="mt-3 flex items-center gap-3 text-sm">
+        {/* Botones */}
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {/* Botón para mostrar/ocultar preview */}
+          <button
+            onClick={() => setShowPreview(!showPreview)}
+            className="flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-3 py-1.5 font-medium text-blue-200 hover:bg-blue-600/30 transition"
+          >
+            <span>{showPreview ? "🔼" : "👁️"}</span>
+            <span>{showPreview ? "Ocultar preview" : "Ver preview"}</span>
+          </button>
+          
+          {/* Botón para abrir en nueva pestaña */}
           <a
             href={pdfUrl}
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 font-medium text-emerald-200 hover:bg-emerald-600/30"
+            className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 font-medium text-emerald-200 hover:bg-emerald-600/30 transition"
           >
-            Abrir PDF en pestaña nueva
+            <span>↗️</span>
+            <span>Abrir en nueva pestaña</span>
           </a>
-          {s.url && (
-            <a
-              href={s.url}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-white/80 hover:bg-white/20"
-            >
-              Ver recurso en origen
-            </a>
-          )}
         </div>
       </motion.div>
     );
@@ -74,7 +100,7 @@ export default function SourceCard({ s }: { s: SourceDoc }) {
   // Tarjeta genérica (links/otros)
   return (
     <motion.a
-      href={s.url || "#"}
+      href={resourceFileUrl(s.id)}
       target={s.url ? "_blank" : undefined}
       rel={s.url ? "noreferrer" : undefined}
       initial={{ opacity: 0, y: 10 }}
